@@ -1,0 +1,28 @@
+﻿PC FFT 2 • Windows 11 x64 et Resolume Arena
+
+Si le pilote PC FFT ASIO est déjà actif, laisse-le installé.
+Arrête la capture dans la première version puis lance PCFFT-2.exe.
+Une seule instance peut alimenter le pilote à la fois.
+
+1. Sélectionne « Tout le PC » ou le titre d’une fenêtre ouverte.
+   Actualiser recharge les fenêtres, y compris les fenêtres réduites.
+   Windows capture le processus et ses enfants. Plusieurs fenêtres
+   du même navigateur peuvent donc partager le même son.
+2. Coche External FFT pour envoyer le signal à Resolume et clique
+   sur Démarrer. Décoche la case pour le spectre local seul.
+3. Les quatre curseurs et le niveau en % concernent le graphe local.
+   Pour modifier la réaction de tes visuels, utilise les réglages FFT
+   sur le paramètre dans Resolume. Arrête pour changer de source.
+
+Première activation uniquement
+Ferme Arena et clique sur Activer ASIO. Accepte la demande Windows.
+PC FFT installe sa DLL x64 dans Program Files\PC FFT et enregistre
+le pilote sous HKLM\SOFTWARE\ASIO\PC FFT et la classe COM
+{982EABD2-A3BC-4596-92BA-C08E706D09B7}. Les binaires ne sont pas signés.
+Sélectionne ta sortie Windows par défaut avant de lancer Arena.
+Dans Préférences > Audio, choisis ASIO / PC FFT, 44 100 Hz, 512 échantillons.
+Affecte PC FFT L et R à External Audio FFT Input et Windows L et R au Master.
+Choisis External FFT sur le paramètre à animer. Garde PC FFT ouvert.
+Tout le PC inclut Arena. Évite le monitoring direct de ses entrées.
+Le pilote remplace le périphérique actif d’Arena. Pour le retirer,
+repasse sur Windows Audio, ferme Arena puis clique sur Retirer ASIO.

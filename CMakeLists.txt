@@ -1,0 +1,16 @@
+cmake_minimum_required(VERSION 3.24)
+project(PCFFT LANGUAGES CXX RC)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+add_compile_definitions(NOMINMAX WIN32_LEAN_AND_MEAN UNICODE _UNICODE)
+add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:/utf-8;/EHsc>")
+add_library(PCFFT-ASIO SHARED driver.cpp)
+target_link_options(PCFFT-ASIO PRIVATE /EXPORT:DllGetClassObject,PRIVATE /EXPORT:DllCanUnloadNow,PRIVATE)
+target_link_libraries(PCFFT-ASIO PRIVATE ole32 uuid)
+file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/$<CONFIG>/embedded.rc" CONTENT "1 ICON \"${CMAKE_CURRENT_SOURCE_DIR}/PCFFT.ico\"\n101 RCDATA \"$<TARGET_FILE:PCFFT-ASIO>\"\n")
+add_executable(PCFFT WIN32 main.cpp "${CMAKE_BINARY_DIR}/$<CONFIG>/embedded.rc")
+add_dependencies(PCFFT PCFFT-ASIO)
+set_target_properties(PCFFT PROPERTIES OUTPUT_NAME PCFFT-2)
+target_link_libraries(PCFFT PRIVATE dwmapi uxtheme ole32 mmdevapi comctl32 shell32 advapi32)
+
+

@@ -1,3 +1,6 @@
+// Icône de PC FFT : même famille que les autres applis (œil en amande sur un
+// carré arrondi sombre). Iris en dégradé violet -> vert, barres de spectre
+// sobres dans la pupille. Écrit PCFFT.ico (make-icon.cmd).
 #include <cmath>
 #include <algorithm>
 #include <fstream>
@@ -5,34 +8,57 @@
 #include <cstdint>
 using namespace std;
 struct Pixel{float r,g,b,a;};
+static Pixel mix(Pixel a,Pixel b,float t){return {a.r+(b.r-a.r)*t,a.g+(b.g-a.g)*t,a.b+(b.b-a.b)*t,1};}
+// Dégradé de la charte : violet -> vert.
+static Pixel gradient(float t){
+    const Pixel violet{.56f,.38f,.98f,1},green{.25f,.84f,.58f,1};
+    return mix(violet,green,clamp(t,0.f,1.f));
+}
 Pixel shade(float x,float y,int size){
-    float edge=hypot(max(abs(x)-.59f,0.f),max(abs(y)-.59f,0.f))-.38f;
-    if(edge>0)return {};
-    float eye=abs(hypot(x,abs(y)+.42f)-1.0f),iris=abs(hypot(x,y)-.448f);
-    float width=size<=24?.052f:.039f;
-    float rim=abs(edge+.015f)-(size<=24?.015f:.006f);
-    float outline=min({eye-width,iris-width*.88f,rim});
-    float h3[]={.1f,.27f,.15f},h5[]={.075f,.17f,.29f,.115f,.07f},h7[]={.06f,.125f,.218f,.294f,.141f,.192f,.075f};
-    int n=size<=24?3:size<=40?5:7;
-    auto heights=n==3?h3:n==5?h5:h7;
-    float pitch=.66f/n,bars=1,r=pitch*.295f;
-    for(int i=0;i<n;++i){
-        float dx=x-(i-(n-1)*.5f)*pitch;
-        bars=min(bars,hypot(dx,max(abs(y)-heights[i]+r,0.f))-r);
+    // Fond : carré arrondi.
+    float hw=.94f,r=.36f;
+    float qx=max(abs(x)-(hw-r),0.f),qy=max(abs(y)-(hw-r),0.f);
+    if(hypot(qx,qy)>r)return {};
+    Pixel col{.13f,.13f,.13f,1};
+    // Œil en amande : intersection de deux disques.
+    float c=.4224f,rr=.9224f;
+    float eye=max(hypot(x,y-c),hypot(x,y+c))-rr;
+    float outline=size<=24?.10f:.07f;
+    if(eye<outline)col={.04f,.04f,.04f,1};
+    if(eye>=0)return col;
+    col={.95f,.95f,.95f,1};                       // blanc de l'œil
+    float d=hypot(x,y);
+    float ring=size<=24?.07f:.04f;
+    if(d<.46f+ring)col={.05f,.05f,.05f,1};       // bord de l'iris
+    if(d<.46f){
+        // Iris : dégradé diagonal violet (haut gauche) -> vert (bas droite), fibres discrètes.
+        float t=.5f+.62f*(x+y)/.46f*.5f;
+        float a=atan2(y,x);
+        float fib=.93f+.04f*sin(a*29)+.03f*sin(a*13+1.3f);
+        float k=(.72f+.28f*d/.46f)*fib;
+        Pixel g=gradient(t);
+        col={g.r*k,g.g*k,g.b*k,1};
     }
-    auto glow=[](float d,float s){float q=max(d,0.f)/s;return exp(-q*q);};
-    float light=glow(outline,.017f)*.63f+glow(outline,.064f)*.28f+glow(outline,.15f)*.11f
-               +glow(bars,.009f)*.88f+glow(bars,.042f)*.25f;
-    float core=glow(outline+.02f,.017f)*.22f+glow(bars+.01f,.012f)*.35f;
-    float t=clamp(.54f+.54f*x+.31f*y,0.f,1.f);
-    float hot=clamp((t-.52f)*2.1f,0.f,1.f);
-    float red=min(1.f,.39f+1.55f*t), green=.19f+.62f*hot, blue=1.f-.88f*hot;
-    float inner=glow(bars,.038f);
-    green+=inner*(.29f+.3f*x);
-    red+=inner*.4f;
-    blue-=inner*.26f;
-    float aura=glow(outline,.26f);
-    return {.037f+core+red*light+.045f*aura,.019f+core+green*light,.084f+core+blue*light+.054f*aura,1};
+    float pupil=.31f;
+    if(d<pupil){
+        col={.02f,.02f,.02f,1};                  // pupille
+        // Barres de spectre, arrondies, gris clair.
+        static const float h3[]={.45f,.85f,.55f},h5[]={.40f,.70f,.95f,.60f,.35f},
+            h7[]={.30f,.55f,.80f,1.0f,.65f,.75f,.35f};
+        int n=size<=24?3:size<=48?5:7;
+        const float* heights=n==3?h3:n==5?h5:h7;
+        float span=.36f,pitch=span/n,w=pitch*(size<=24?.36f:.30f);
+        float bars=1;
+        for(int i=0;i<n;++i){
+            float dx=x-(i-(n-1)*.5f)*pitch;
+            float hh=heights[i]*.17f;
+            bars=min(bars,hypot(dx,max(abs(y)-hh+w,0.f))-w);
+        }
+        if(bars<0)col={.86f,.92f,.92f,1};
+    }
+    // Reflet.
+    if(hypot(x+.24f,y+.19f)<(size<=24?.07f:.055f))col={1,1,1,1};
+    return col;
 }
 int main(){
     vector<int> sizes{16,20,24,32,40,48,64,96,128,256};
@@ -60,5 +86,3 @@ int main(){
     }
     return !out;
 }
-
-

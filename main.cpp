@@ -12,13 +12,13 @@ HFONT normal,bold,captionFont,title;
 HBRUSH field;
 bool active=false,native=false,registered=false;
 constexpr int W=680,H=514;
-constexpr COLORREF bg=RGB(29,28,34), panel=RGB(46,45,53), black=RGB(19,18,24),
-    fieldColor=RGB(60,59,68), ink=RGB(236,238,240), muted=RGB(174,179,184),
-    accent=RGB(192,147,255), orange=RGB(255,174,88),grid=RGB(55,49,65);
+// Charte Resolume : gris sombres, accent turquoise. Spectre en dégradé violet -> vert (comme l'icône).
+constexpr COLORREF bg=RGB(20,20,20), panel=RGB(30,30,30), black=RGB(13,13,13),
+    fieldColor=RGB(50,50,50), ink=RGB(222,222,222), muted=RGB(130,130,130),
+    accent=RGB(64,210,195), running=RGB(66,66,66), line=RGB(42,42,42), grid=RGB(36,36,36);
 COLORREF neon(int col){
     float t=clamp(col/63.f,0.f,1.f);
-    if(t<.5f)return RGB(143+224*t,92-28*t,255-106*t);
-    return RGB(255,78+224*(t-.5f),202-264*(t-.5f));
+    return RGB(int(135+(64-135)*t),int(100+(205-100)*t),int(232+(150-232)*t));
 }
 struct Source {HWND hwnd;DWORD pid;wstring label;};
 vector<Source> sources;
@@ -134,9 +134,9 @@ LRESULT CALLBACK slider(HWND h,UINT m,WPARAM w,LPARAM l,UINT_PTR k,DWORD_PTR){
         int width=r.right,x=(width-6)*(values[k]-lo[k])/(hi[k]-lo[k]);
         box(dc,0,0,width,r.bottom,panel);
         label(dc,0,0,width-90,22,names[k],normal,ink);
-        label(dc,width-90,0,90,22,reading(int(k)),bold,k%2?orange:accent,DT_RIGHT);
-        box(dc,0,30,width,6,black);for(int i=0;i<x+3;i++)box(dc,i,30,1,6,neon((int(k)%2)*32+i*32/width));
-        box(dc,x,25,6,16,GetFocus()==h?orange:ink);
+        label(dc,width-90,0,90,22,reading(int(k)),bold,accent,DT_RIGHT);
+        box(dc,0,31,width,4,black);box(dc,0,31,x+3,4,accent);
+        box(dc,x,25,6,16,GetFocus()==h?accent:ink);
         if(m==WM_PAINT)EndPaint(h,&ps);return 0;}
     }
     return DefSubclassProc(h,m,w,l);
@@ -168,19 +168,15 @@ void drawItem(DRAWITEMSTRUCT& d){
         return;
     }
     bool primary=d.hwndItem==action,check=d.hwndItem==route;
-    COLORREF color=primary?(active?orange:accent):fieldColor;
-    if(down)color=primary?ink:grid;
+    COLORREF color=primary?(active?running:accent):fieldColor;
+    if(down)color=primary?ink:line;
     box(dc,0,0,w,h,color);
-    if(primary&&!active&&!down)for(int x=0;x<w;x++){
-        auto rgb=neon(63*x/w);
-        box(dc,x,0,1,h,RGB((GetRValue(rgb)*2+255)/3,(GetGValue(rgb)*2+255)/3,(GetBValue(rgb)*2+255)/3));
-    }
     wchar_t text[100];GetWindowText(d.hwndItem,text,100);
     if(check){
         box(dc,10,9,16,16,black);
         if(native){box(dc,13,12,10,10,accent);}
         label(dc,36,0,w-42,h,text,normal,off?muted:ink);
-    }else label(dc,0,0,w,h,text,primary?bold:normal,primary?black:(off?muted:ink),DT_CENTER);
+    }else label(dc,0,0,w,h,text,primary?bold:normal,primary?(active&&!down?accent:black):(off?muted:ink),DT_CENTER);
     if(d.itemState&ODS_FOCUS)box(dc,0,h-2,w,2,primary?ink:accent);
 }
 void draw(HDC dc){
@@ -192,6 +188,7 @@ void draw(HDC dc){
     if(!active){s={};v=0;}
     box(mem,0,0,W,H,bg);
     box(mem,0,0,W,46,panel);
+    box(mem,0,46,W,1,line);
     DrawIconEx(mem,13,7,(HICON)GetClassLongPtr(win,GCLP_HICON),32,32,0,nullptr,DI_NORMAL);
     label(mem,52,0,100,46,L"PC FFT",title,ink);
     label(mem,146,1,190,46,L"44,1 kHz    /    Stéréo",normal,muted);
@@ -200,7 +197,7 @@ void draw(HDC dc){
     label(mem,16,50,128,40,L"Source",bold,ink);
     box(mem,16,98,648,180,black);
     int low=values[0],high=values[1];
-    box(mem,34+9*low,113,9*(high-low+1),132,RGB(35,28,46));
+    box(mem,34+9*low,113,9*(high-low+1),132,RGB(22,30,29));
     for(int i=0;i<=4;i++)box(mem,34,113+33*i,576,1,grid);
     for(int i=0;i<=6;i++){
         int x=34+i*96;
@@ -212,7 +209,7 @@ void draw(HDC dc){
         bool in=j>=low&&j<=high;
         int x=35+9*j,y=245-int(s.bands[j]*130);
         box(mem,x,y-1,7,246-y,in?neon(j):muted);
-        if(y<240)box(mem,x,y-1,7,2,in?RGB(255,218,248):ink);
+        if(y<240)box(mem,x,y-1,7,2,in?RGB(235,240,240):ink);
     }
     for(int i=0;i<33;i++){
         box(mem,633,242-i*4,15,3,i<v*33?(neon(i*2)):grid);

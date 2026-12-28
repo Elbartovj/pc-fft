@@ -23,4 +23,8 @@ Sélectionne le PC entier ou une fenêtre pour faire réagir tes visuels au son.
 
 On x64 Windows, install Visual Studio with Desktop development with C++ and a recent Windows 11 SDK. Run **build.cmd** to build the driver and embed it in PCFFT-2.exe. Run **PCFFT-2.exe --test** for local capture and FFT checks. Run **build\check.exe** from the project root for the driver test with PC FFT closed.
 
+## License
+
+Free and open source software under the [GNU General Public License](LICENSE), version 3 or later (GPL-3.0-or-later). You can use, study, share and change it. Versions you distribute must stay under the same license, with their source code. There is no warranty.
+
 Independent project for Resolume Arena.
